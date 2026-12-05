@@ -2,9 +2,10 @@
 """Free, deterministic audit for a static page. No browser, no paid tools.
 
 Usage: python3 tools/audit.py [page-dir]
-Checks structure, links, headings, a11y basics, motion wiring, weight and
-contrast, and prints JSON. Use the same script before and after a change so
-the comparison is honest.
+
+Reads index.html plus styles.css/main.js when present, AND inline <style> and
+<script> blocks, so one-file pages are audited honestly. Prints JSON; run it
+before and after a change so the comparison means something.
 """
 import gzip
 import html.parser
@@ -36,18 +37,28 @@ def read(p):
         return f.read()
 
 
+html_src = read(HTML)
+# Inline styles/scripts count: a one-file page has no styles.css or main.js.
+inline_css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", html_src, re.S | re.I))
+inline_js = "\n".join(
+    m for m in re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html_src, re.S | re.I)
+)
+c = read(CSS) + "\n" + inline_css
+j = read(JS) + "\n" + inline_js
+
+
 def hex_to_rgb(h):
     h = h.strip().lstrip("#")
     if len(h) == 3:
-        h = "".join(c * 2 for c in h)
+        h = "".join(ch * 2 for ch in h)
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
 def lum(rgb):
-    def ch(c):
-        c /= 255
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (ch(c) for c in rgb)
+    def ch(v):
+        v /= 255
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(v) for v in rgb)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
@@ -81,9 +92,8 @@ class Parser(html.parser.HTMLParser):
 
 
 def main():
-    h, c, j = read(HTML), read(CSS), read(JS)
     p = Parser()
-    p.feed(h)
+    p.feed(html_src)
 
     dup_ids = sorted({i for i in p.ids if p.ids.count(i) > 1})
     targets = set(p.ids)
@@ -99,18 +109,18 @@ def main():
             skips += 1
         prev = lvl
 
-    def size(path):
-        return len(read(path).encode()) if path else 0
-
-    raw = size(HTML) + size(CSS) + size(JS)
+    raw = sum(len(read(x).encode()) for x in (HTML, CSS, JS) if x)
     gz = sum(len(gzip.compress(read(x).encode(), 9)) for x in (HTML, CSS, JS) if x)
 
     tokens = dict(re.findall(r"--([a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8})", c))
-    bg = tokens.get("bg", "#ffffff")
-    ink = tokens.get("ink", "#111111")
-    muted = tokens.get("muted", ink)
+    bg = tokens.get("bg")
+    ink = tokens.get("ink")
+    muted = tokens.get("muted")
 
     metrics = {
+        "source_files": [os.path.relpath(x, ROOT) for x in (HTML, CSS, JS) if x],
+        "inline_css_chars": len(inline_css),
+        "inline_js_chars": len(inline_js),
         "focus_visible_rules": len(re.findall(r":focus-visible", c)),
         "outline_removed_without_alt": len(re.findall(r"outline:\s*(?:none|0)", c)),
         "skip_link": int(p.has_skip),
@@ -133,8 +143,9 @@ def main():
         "js_reduced_motion_branch": int("prefers-reduced-motion" in j),
         "raw_kb": round(raw / 1024, 1),
         "gzip_kb": round(gz / 1024, 1),
-        "contrast_ink_on_bg": contrast(ink, bg),
-        "contrast_muted_on_bg": contrast(muted, bg),
+        # null means "token not found", never a borrowed colour ratio.
+        "contrast_ink_on_bg": contrast(ink, bg) if ink and bg else None,
+        "contrast_muted_on_bg": contrast(muted, bg) if muted and bg else None,
     }
     if dup_ids:
         metrics["duplicate_id_list"] = dup_ids
