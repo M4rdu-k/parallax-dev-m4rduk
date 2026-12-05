@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  skill-package:
+    name: Validate skill package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Required files, frontmatter, no dead relative links
+        run: python3 tools/check-skill.py
+      - name: Audit the bundled example
+        run: |
+          mkdir -p /tmp/ex
+          cp examples/hero-layers.html /tmp/ex/index.html
+          python3 tools/audit.py /tmp/ex
+
+  app-pipeline:
+    # The six-gate pipeline for a real app. Skipped in this docs-only repo;
+    # copy this job (plus templates/github-actions-ci.yml) into your project.
+    if: hashFiles('package.json') != ''
+    name: App pipeline (unit, e2e, ui, perf, security)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test --if-present
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test

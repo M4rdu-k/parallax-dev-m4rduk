@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Parallax Dev — six-layer hero</title>
+<style>
+  :root { --bg: #05060d; --ink: #eef1ff; --muted: #9aa3c7; --teal: #35e0c8; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); overflow-x: hidden;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .hero {
+    position: relative; min-height: 100svh; overflow: clip; perspective: 1600px;
+    display: grid; place-items: center;
+  }
+  .scene {
+    position: absolute; inset: -8%;
+    transform: rotateX(var(--scx, 0deg)) rotateY(var(--scy, 0deg));
+  }
+  .layer { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .stars { background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 60%, #cbd, transparent),
+    radial-gradient(1.5px 1.5px at 45% 80%, #fff, transparent); opacity: .55; }
+  .glow {
+    background: radial-gradient(40% 40% at 50% 45%, rgba(124,92,255,.35), transparent 70%),
+                radial-gradient(30% 30% at 70% 30%, rgba(53,224,200,.22), transparent 70%);
+    filter: blur(2px);
+  }
+  .ring {
+    margin: auto; width: min(58vmin, 520px); aspect-ratio: 1; border-radius: 50%;
+    border: 1px solid rgba(238,241,255,.16);
+    box-shadow: inset 0 0 80px rgba(124,92,255,.25);
+    position: absolute; inset: 0;
+  }
+  .ring.small { width: min(34vmin, 300px); border-color: rgba(53,224,200,.28); }
+  .copy {
+    position: relative; z-index: 2; text-align: center; padding: 0 24px;
+    transform: perspective(1000px) rotateX(var(--hrx, 0deg)) rotateY(var(--hry, 0deg))
+               translateY(var(--hy, 0px)) scale(var(--hs, 1));
+    opacity: var(--ho, 1);
+  }
+  h1 { margin: 0; font-size: clamp(3rem, 14vw, 9rem); letter-spacing: -.04em; line-height: .9; }
+  h1 span { display: inline-block; }
+  p { margin: 1.2rem 0 0; color: var(--muted); font-size: clamp(.95rem, 1.6vw, 1.15rem); }
+  .chips { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-top: 1.6rem; }
+  .chip { font: 600 .72rem/1 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase;
+    padding: .55rem .8rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .scene, .copy, .layer { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="hero" id="top">
+  <div class="scene" aria-hidden="true">
+    <div class="layer stars" data-depth="16" data-scroll="0.06"></div>
+    <div class="layer glow" data-depth="30" data-scroll="0.14"></div>
+    <div class="layer" data-depth="62" data-scroll="0.40"><div class="ring"></div></div>
+    <div class="layer" data-depth="86" data-scroll="0.56"><div class="ring small"></div></div>
+    <div class="layer" data-depth="124" data-scroll="0.72"></div>
+  </div>
+
+  <div class="copy">
+    <h1 aria-label="M4RDUK">
+      <span data-depth="34">M</span><span data-depth="22">4</span><span data-depth="46">R</span><span data-depth="20">D</span><span data-depth="36">U</span><span data-depth="28">K</span>
+    </h1>
+    <p>The peaceful killer — six planes, one engine, no dependencies.</p>
+    <div class="chips" data-depth="18">
+      <span class="chip">developer</span><span class="chip">growth</span>
+      <span class="chip">gamer</span><span class="chip">producer</span>
+    </div>
+  </div>
+</main>
+<script>
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const planes = [...document.querySelectorAll("[data-depth]")];
+  const root = document.documentElement;
+  const st = { tx: 0, ty: 0, x: 0, y: 0, scroll: scrollY, vh: innerHeight };
+
+  addEventListener("pointermove", (e) => {
+    st.tx = (e.clientX / innerWidth - 0.5) * 2;
+    st.ty = (e.clientY / innerHeight - 0.5) * 2;
+  }, { passive: true });
+  addEventListener("pointerleave", () => { st.tx = 0; st.ty = 0; }, { passive: true });
+  addEventListener("scroll", () => { st.scroll = scrollY; }, { passive: true });
+  addEventListener("resize", () => { st.vh = innerHeight; }, { passive: true });
+
+  const scale = () => Math.min(1, innerWidth / 1000);
+
+  function frame() {
+    st.x += (st.tx - st.x) * 0.085;
+    st.y += (st.ty - st.y) * 0.085;
+    for (const el of planes) {
+      const d = parseFloat(el.dataset.depth || "0") * scale();
+      const s = parseFloat(el.dataset.scroll || "0");
+      el.style.transform =
+        `translate3d(${(-st.x * d).toFixed(2)}px, ${(-st.y * d * 0.82 - st.scroll * s).toFixed(2)}px, 0)`;
+    }
+    root.style.setProperty("--scx", (-st.y * 2.4).toFixed(2) + "deg");
+    root.style.setProperty("--scy", (st.x * 3).toFixed(2) + "deg");
+    root.style.setProperty("--hrx", (st.y * 5).toFixed(2) + "deg");
+    root.style.setProperty("--hry", (-st.x * 5).toFixed(2) + "deg");
+    const past = Math.min(1, st.scroll / (st.vh || 1));
+    root.style.setProperty("--hy", (st.scroll * 0.18).toFixed(1) + "px");
+    root.style.setProperty("--hs", (1 - past * 0.07).toFixed(3));
+    root.style.setProperty("--ho", (1 - past * 0.55).toFixed(3));
+    requestAnimationFrame(frame);
+  }
+  if (!reduced.matches) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
