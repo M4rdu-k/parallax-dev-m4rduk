@@ -21,9 +21,10 @@ This skill encodes what award-winning sites actually do, what the platform guida
 | `SKILL.md` | The canonical skill: procedure, numbers, rules, verification. |
 | `AGENTS.md` | The same operating rules in the cross-tool AGENTS.md standard. |
 | `references/` | Deep detail: the engine, the repo catalogue, delivery gates, the improvement loop, sources. |
-| `tools/` | A free audit script and a Playwright smoke test. |
-| `examples/` | A working 6-layer hero to start from. |
-| `.github/workflows/ci.yml` | The six gates as a free GitHub Actions pipeline. |
+| `tools/` | Free audit script, package validator, Playwright smoke spec. |
+| `examples/` | A working six-layer hero you can open in a browser. |
+| `templates/` | The six-gate app pipeline to copy into a real project. |
+| `.github/workflows/ci.yml` | CI that validates this package (files, frontmatter, dead links, example audit). |
 | Per-platform adapter files | `CLAUDE.md`, `GEMINI.md`, `CONVENTIONS.md`, Copilot, Cursor, Cline, Windsurf, Continue. |
 
 ## Install — pick your platform
@@ -38,7 +39,7 @@ cp -r /tmp/pd/references .claude/skills/parallax-dev/
 Use `~/.claude/skills/parallax-dev/` instead for every project on your machine.
 
 ### Claude apps (web/desktop)
-Download this repo, zip the `SKILL.md` + `references/` folder, and add it under **Settings → Capabilities → Skills**.
+Download this repo, zip `SKILL.md` together with `references/`, and add it under **Settings → Capabilities → Skills**.
 
 ### Codex CLI, Amp, Jules, Warp, Zed, Factory
 Nothing to install: `AGENTS.md` at the repo root is picked up automatically. Copy it into your project's root.
@@ -63,11 +64,8 @@ curl -fsSL https://raw.githubusercontent.com/M4rdu-k/parallax-dev-m4rduk/main/GE
 
 ### Cline / Windsurf / Continue
 ```bash
-# Cline
 mkdir -p .clinerules && curl -fsSL https://raw.githubusercontent.com/M4rdu-k/parallax-dev-m4rduk/main/.clinerules/parallax-dev.md -o .clinerules/parallax-dev.md
-# Windsurf
 mkdir -p .windsurf/rules && curl -fsSL https://raw.githubusercontent.com/M4rdu-k/parallax-dev-m4rduk/main/.windsurf/rules/parallax-dev.md -o .windsurf/rules/parallax-dev.md
-# Continue
 mkdir -p .continue/rules && curl -fsSL https://raw.githubusercontent.com/M4rdu-k/parallax-dev-m4rduk/main/.continue/rules/parallax-dev.md -o .continue/rules/parallax-dev.md
 ```
 
@@ -101,7 +99,7 @@ The agent gets: a build order, depth numbers that read correctly, the patterns t
 
 Every build finishes with evidence, not adjectives:
 
-1. **CI/CD** — the six gates wired into a pipeline that runs from the lockfile.
+1. **CI/CD** — the six gates wired into a pipeline that installs from the lockfile.
 2. **Unit tests** — the logic worth testing, tested.
 3. **End-to-end** — a real browser on the paths that matter.
 4. **UI** — accessibility scan, keyboard, reduced motion, three widths.
@@ -125,6 +123,17 @@ Changes go through **Propose → Probe → Compose** (Google Research's Harness�
 | Performance | Lighthouse CI, DevTools |
 | Security | npm audit, OSV-Scanner, Trivy, Gitleaks, Semgrep CE, OWASP ZAP |
 | Hosting | Cloudflare Pages, GitHub Pages, Netlify free tier |
+
+## Verified, not asserted
+
+This package checks itself with its own tools:
+
+```bash
+python3 tools/check-skill.py     # required files, frontmatter, no dead relative links
+python3 tools/audit.py examples/ # structure, links, a11y basics, weight, contrast
+```
+
+Both run in `.github/workflows/ci.yml` on every push. When the audit was first pointed at the bundled example it reported zeros for focus styles and reduced motion — because that example keeps its CSS and JS inline and the script only read external files. The tool was fixed to read inline blocks too, rather than the example being bent to suit the check.
 
 ## Credits
 

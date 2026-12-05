@@ -1,5 +1,8 @@
 name: ci
 
+# This repo ships documentation and tools, so its own CI validates the package.
+# The six-gate application pipeline (unit, e2e, UI, performance, security) lives
+# in templates/github-actions-ci.yml - copy it into an app repository to run it.
 on:
   push: { branches: [main] }
   pull_request:
@@ -24,19 +27,5 @@ jobs:
           mkdir -p /tmp/ex
           cp examples/hero-layers.html /tmp/ex/index.html
           python3 tools/audit.py /tmp/ex
-
-  app-pipeline:
-    # The six-gate pipeline for a real app. Skipped in this docs-only repo;
-    # copy this job (plus templates/github-actions-ci.yml) into your project.
-    if: hashFiles('package.json') != ''
-    name: App pipeline (unit, e2e, ui, perf, security)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm test --if-present
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - name: Python syntax check
+        run: python3 -m py_compile tools/audit.py tools/check-skill.py
