@@ -1,0 +1,15 @@
+version: 2
+
+# Free on public repositories: weekly version updates for the things this
+# repo actually depends on (Actions pins), plus security updates once the
+# Dependabot security-update setting is on.
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "security"
