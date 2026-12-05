@@ -1,0 +1,38 @@
+---
+description: Parallax Dev — depth-driven, scroll-reactive pages and app screens
+globs: ["**/*.html", "**/*.css", "**/*.scss", "**/*.js", "**/*.ts", "**/*.jsx", "**/*.tsx", "**/*.vue", "**/*.svelte"]
+alwaysApply: false
+---
+
+# Parallax Dev (M4.rduk edition)
+
+Canonical skill: `SKILL.md`. Cross-tool summary: `AGENTS.md`. References: `references/`.
+
+## Build
+
+1. One sentence for the promise the hero makes.
+2. Semantic HTML first; readable with all motion off.
+3. Exactly one motion engine. Hand-rolled by default (about 80 lines, no dependencies).
+4. 5–8 planes with `data-depth`; `data-scroll` only where drift is wanted.
+5. Tune one axis at a time, then add content in story order.
+6. Six delivery gates, then publish with versioned asset URLs.
+
+## Numbers
+
+- Pointer: back 4–20 px · mid 20–50 px · front 60–140 px · per-letter 15–50 px
+- Lerp 0.06–0.10 per frame; scene tilt ≤ 3°; cards ≤ 12°
+- Scroll: blocks 0.02–0.08 · hero 0.3–0.8 · ≤ ~10% viewport height per screen
+- Halve depths below 1000 px width; touch has no hover
+
+## Rules
+
+- Animate only `transform` and `opacity`, composed from CSS variables (`--tx/--ty/--rx/--ry/--dy`).
+- One rAF loop; geometry cached in `measure()`; `will-change` sparingly and from script.
+- `prefers-reduced-motion: reduce` ⇒ no motion, all content visible, layout unchanged.
+- CSS scroll-driven animations only inside `@supports ((animation-timeline: view()) and (animation-range: entry))`.
+- Budgets: LCP ≤ 2.5 s · INP ≤ 200 ms · CLS ≤ 0.1 · page ≤ 500 KB · JS ≤ 100 KB gzip.
+- Free, openly licensed dependencies only (MIT/Apache-2.0, verified).
+
+## Done means
+
+CI/CD, unit, end-to-end, UI (axe + keyboard + reduced motion + 3 widths), performance and security proof — each reported with evidence, or explicitly "not run, because …".
