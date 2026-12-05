@@ -131,10 +131,10 @@ Thresholds (75th percentile, web.dev): LCP ≤ 2.5 s · INP ≤ 200 ms · CLS �
 | Dynamic web scan | OWASP ZAP | Apache-2.0 | `docker run -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t <url>` |
 | Dependency alerts | Dependabot | free on public and private repos | `.github/dependabot.yml` |
 
-Headers to verify on the deployed response (not in source):
+Headers to verify on the deployed response (not in source). The CSP below is an allowlist: every host after `'self'` earns its place, and Cloudflare appears only in the two entries the page actually uses.
 
 ```
-Content-Security-Policy: default-src 'self'; ...
+Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; upgrade-insecure-requests
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -142,6 +142,27 @@ Strict-Transport-Security: max-age=31536000; includeSubDomains
 ```
 
 For a static page with no inputs and no accounts, the honest proof is short: no secrets, no vulnerable dependencies, correct headers, no untrusted data sinks, minimal third-party scripts. Say that with the evidence instead of writing an essay.
+
+### Cloudflare allowlist
+
+Cloudflare is allowed, but only through the exact hosts the page uses. A `*.cloudflare.com` or `https://*.cloudflare.com` wildcard is not an allowlist — it re-opens every host Cloudflare operates.
+
+| Surface | What to add to the policy | Why that is all |
+|---|---|---|
+| Proxy / CDN ("orange cloud") | nothing | Scripts Cloudflare injects are served from your own origin under `/cdn-cgi/`, which `script-src 'self'` already permits. A `cloudflare.com` entry buys nothing and only widens the policy. |
+| Web Analytics (free, cookieless) | `script-src ... https://static.cloudflareinsights.com` | The beacon is fetched from that one host; its measurement POST goes to `https://<your-site>/cdn-cgi/rum`, same-origin, so `connect-src 'self'` covers it. |
+| Turnstile / managed challenge widget | `script-src` and `frame-src` get `https://challenges.cloudflare.com` | Only when a form or a challenge is really on the page; a page with no inputs needs neither. |
+| Rocket Loader, Email Obfuscation, Bot Fight Mode | nothing | Same-origin `/cdn-cgi/` again. Turn the feature off if you do not want its script at all. |
+
+Verify the allowlist on the deployed response rather than in source:
+
+```bash
+curl -sSI https://<your-site>/ | tr -d '\r' \
+  | grep -i '^content-security-policy:' \
+  | grep -c 'static.cloudflareinsights.com'
+```
+
+The gate passes when the header is present, the Cloudflare host appears exactly once, and nothing was relaxed to make Cloudflare work — no `'unsafe-inline'`, `'unsafe-eval'`, `*` or blanket `https:`. If a Cloudflare feature needs one of those, turn the feature off instead.
 
 ## Reporting format
 
