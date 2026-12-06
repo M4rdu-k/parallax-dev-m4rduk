@@ -21,7 +21,8 @@ This skill encodes what award-winning sites actually do, what the platform guida
 | `SKILL.md` | The canonical skill: procedure, numbers, rules, verification. |
 | `AGENTS.md` | The same operating rules in the cross-tool AGENTS.md standard. |
 | `references/` | Deep detail: the engine, the repo catalogue, delivery gates, the improvement loop, sources. |
-| `tools/` | Free audit script, package validator, Playwright smoke spec. |
+| `tools/` | Free audit script, package validator, skill zip builder, Playwright smoke spec. |
+| `.claude-plugin/` | Claude Code plugin + marketplace manifests, so `/plugin install` works. |
 | `examples/` | A working six-layer hero you can open in a browser. |
 | `templates/` | The six-gate app pipeline to copy into a real project. |
 | `.github/workflows/ci.yml` | CI that validates this package (files, frontmatter, dead links, example audit). |
@@ -29,17 +30,36 @@ This skill encodes what award-winning sites actually do, what the platform guida
 
 ## Install — pick your platform
 
-### Claude Code
-```bash
-mkdir -p .claude/skills/parallax-dev
-git clone --depth 1 https://github.com/M4rdu-k/parallax-dev-m4rduk.git /tmp/pd
-cp /tmp/pd/SKILL.md .claude/skills/parallax-dev/SKILL.md
-cp -r /tmp/pd/references .claude/skills/parallax-dev/
+### Claude Code (plugin, recommended)
+Inside Claude Code:
+```text
+/plugin marketplace add M4rdu-k/parallax-dev-m4rduk
+/plugin install parallax-dev@parallax-dev-m4rduk
 ```
-Use `~/.claude/skills/parallax-dev/` instead for every project on your machine.
+Or from a terminal:
+```bash
+claude plugin marketplace add M4rdu-k/parallax-dev-m4rduk
+claude plugin install parallax-dev@parallax-dev-m4rduk
+```
+The skill then shows up as `parallax-dev:parallax-dev` and loads whenever a task is about parallax or scroll motion. Update later with `claude plugin marketplace update parallax-dev-m4rduk`.
 
-### Claude apps (web/desktop)
-Download this repo, zip `SKILL.md` together with `references/`, and add it under **Settings → Capabilities → Skills**.
+<details><summary>Manual copy instead of the plugin</summary>
+
+```bash
+git clone --depth 1 https://github.com/M4rdu-k/parallax-dev-m4rduk.git /tmp/pd
+mkdir -p ~/.claude/skills/parallax-dev
+cp -r /tmp/pd/SKILL.md /tmp/pd/references /tmp/pd/tools /tmp/pd/examples ~/.claude/skills/parallax-dev/
+```
+Use `.claude/skills/parallax-dev/` inside a project to scope it to that project only.
+</details>
+
+### Claude apps (claude.ai web, desktop, mobile)
+1. Download **`parallax-dev.zip`** from the [latest release](https://github.com/M4rdu-k/parallax-dev-m4rduk/releases/latest).
+2. In Claude, check **Settings → Capabilities** has **Create and edit files** (code execution) turned on.
+3. Open **Customize → Skills** ([claude.ai/customize/skills](https://claude.ai/customize/skills)), click **+ → Create skill → Upload a skill**, and pick the zip. Do not unzip it.
+4. Toggle **parallax-dev** on. Works on Free, Pro, Max, Team and Enterprise plans.
+
+To build the zip yourself: `python3 tools/build-skill-zip.py` writes `dist/parallax-dev.zip`.
 
 ### Codex CLI, Amp, Jules, Warp, Zed, Factory
 Nothing to install: `AGENTS.md` at the repo root is picked up automatically. Copy it into your project's root.

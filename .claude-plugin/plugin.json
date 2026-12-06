@@ -1,0 +1,13 @@
+{
+  "name": "parallax-dev",
+  "version": "1.0.0",
+  "description": "Build and audit depth-driven, scroll-reactive websites and app screens: layer depths, performance budgets, WCAG motion rules and six delivery gates.",
+  "author": {
+    "name": "M4rdu-k",
+    "url": "https://github.com/M4rdu-k"
+  },
+  "homepage": "https://github.com/M4rdu-k/parallax-dev-m4rduk",
+  "repository": "https://github.com/M4rdu-k/parallax-dev-m4rduk",
+  "license": "MIT",
+  "keywords": ["parallax", "animation", "frontend", "accessibility", "performance"]
+}

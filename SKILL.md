@@ -1,7 +1,8 @@
 ---
 name: parallax-dev
-version: 1.0.0
 license: MIT
+metadata:
+  version: 1.0.0
 description: Build and audit depth-driven, scroll-reactive websites and app screens — layered pointer parallax, scroll-stepped scenes, pinned sections, momentum scrolling, WebGL planes. Contains the build procedure, the depth numbers that read correctly, the patterns award-winning sites use, performance budgets tied to Core Web Vitals, WCAG motion rules, six delivery gates (CI/CD, unit, end-to-end, UI, performance, security proof) and the Harness² Propose-Probe-Compose improvement loop. Everything recommended is free and openly licensed. Use when a page or app screen should feel deep, cinematic or physically reactive, or when an existing one needs auditing.
 ---
 
