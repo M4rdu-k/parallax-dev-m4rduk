@@ -1,0 +1,18 @@
+{
+  "name": "parallax-dev-m4rduk",
+  "description": "Parallax Dev — M4.rduk edition: a free skill for building smooth, accessible, depth-driven parallax pages.",
+  "owner": {
+    "name": "M4rdu-k",
+    "url": "https://github.com/M4rdu-k"
+  },
+  "plugins": [
+    {
+      "name": "parallax-dev",
+      "source": "./",
+      "description": "Build and audit depth-driven, scroll-reactive websites and app screens: layer depths, performance budgets, WCAG motion rules and six delivery gates.",
+      "version": "1.0.0",
+      "category": "development",
+      "tags": ["parallax", "animation", "frontend", "accessibility", "performance"]
+    }
+  ]
+}

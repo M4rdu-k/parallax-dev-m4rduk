@@ -1,0 +1,38 @@
+name: release
+
+# Push a tag like v1.0.0 and this attaches parallax-dev.zip (the file Claude's
+# Settings > Capabilities > Skills accepts) to a GitHub release. Free: GitHub-hosted runner + gh CLI.
+on:
+  push: { tags: ['v*'] }
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build skill zip and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - name: Validate package
+        run: python3 tools/check-skill.py
+      - name: Tag must match the plugin version
+        run: |
+          want="v$(python3 -c 'import json;print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          test "$want" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != plugin version $want"; exit 1; }
+      - name: Build zip
+        run: python3 tools/build-skill-zip.py
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/parallax-dev.zip --clobber
+          else
+            gh release create "$TAG" dist/parallax-dev.zip --title "Parallax Dev $TAG" --generate-notes
+          fi

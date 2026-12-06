@@ -27,5 +27,9 @@ jobs:
           mkdir -p /tmp/ex
           cp examples/hero-layers.html /tmp/ex/index.html
           python3 tools/audit.py /tmp/ex
+      - name: Build the Claude skill zip
+        run: |
+          python3 tools/build-skill-zip.py
+          unzip -l dist/parallax-dev.zip
       - name: Python syntax check
-        run: python3 -m py_compile tools/audit.py tools/check-skill.py
+        run: python3 -m py_compile tools/audit.py tools/check-skill.py tools/build-skill-zip.py
